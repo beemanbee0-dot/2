@@ -528,6 +528,11 @@ def fetch_grailed(query: str, menswear_only: bool = True, page: int = 0) -> list
             meas = json.dumps(hit.get("measurements", {}))
             cover_photo = hit.get("cover_photo", {}) or {}
             img_url = cover_photo.get("url", "") if isinstance(cover_photo, dict) else ""
+            all_photos = [img_url] if img_url else []
+            for ph in hit.get("photos") or []:
+                if isinstance(ph, dict) and ph.get("url"):
+                    all_photos.append(ph["url"])
+            all_photos = _dedupe_urls(all_photos)
             size_val = str(hit.get("size", "") or "")
             results.append({
                 "source": "Grailed",
@@ -536,7 +541,8 @@ def fetch_grailed(query: str, menswear_only: bool = True, page: int = 0) -> list
                 "condition": cond,
                 "sold": bool(hit.get("sold")),
                 "url": f"https://www.grailed.com/listings/{listing_id}",
-                "image_url": img_url,
+                "image_url": all_photos[0] if all_photos else "",
+                "images": all_photos,
                 "size": size_val,
                 "text": f"{title} {desc} {meas}",
                 "needs_detail": False,
@@ -1179,6 +1185,7 @@ def run_similar_listings_search(
             "sold": bool(cand.get("sold")),
             "url": cand["url"],
             "image_url": cand.get("image_url", ""),
+        "images": cand.get("images", [cand["image_url"]] if cand.get("image_url") else []),
             "text_score": t_score,
             "visual_score": v_score,
             "is_exact": is_exact,
@@ -1612,65 +1619,223 @@ def fetch_bing_first_image(query: str) -> str:
     return ""
 
 
-def hydrate_missing_images() -> None:
-    """Concurrently populate real product photos for all listings & fynd_feed items missing image_url."""
-    store = load_store()
-    changed = False
-    app_id, api_key = get_grailed_algolia_keys()
 
-    def resolve_item_image(item: dict) -> str:
-        if item.get("image_url"):
-            return item["image_url"]
+def _dedupe_urls(urls: list[str]) -> list[str]:
+    out = []
+    seen = set()
+    for u in urls:
+        if not u or not isinstance(u, str):
+            continue
+        u = u.strip()
+        if u.startswith("//"):
+            u = "https:" + u
+        if not u.startswith("http"):
+            continue
+        # Strip noisy tracking params only for dedupe key while preserving signed/CDN params if needed
+        key = u.split("?")[0]
+        if key not in seen:
+            seen.add(key)
+            out.append(u)
+    return out
+
+
+def fetch_grailed_listing_images(gid: str) -> list[str]:
+    """Pull ALL photos from a Grailed listing using 3 fallbacks:
+    1) Public Grailed JSON API (/api/listings/{id})
+    2) Listing HTML (__NEXT_DATA__ / media-assets.grailed.com regex)
+    3) Algolia index lookup (cover_photo + photos[])
+    """
+    photos: list[str] = []
+    listing_url = f"https://www.grailed.com/listings/{gid}"
+
+    # 1. Public Grailed JSON API (returns full photos[] gallery, no key needed)
+    try:
+        r = requests.get(
+            f"https://www.grailed.com/api/listings/{gid}",
+            headers={**HEADERS, "Accept": "application/json", "Referer": listing_url},
+            timeout=10,
+        )
+        if r.status_code == 200:
+            data = r.json()
+            node = data.get("data", data) if isinstance(data, dict) else {}
+            if isinstance(node, dict):
+                cp = node.get("cover_photo") or {}
+                if isinstance(cp, dict) and cp.get("url"):
+                    photos.append(cp["url"])
+                for p in node.get("photos") or []:
+                    if isinstance(p, dict) and p.get("url"):
+                        photos.append(p["url"])
+                    elif isinstance(p, str):
+                        photos.append(p)
+                if photos:
+                    return _dedupe_urls(photos)
+    except Exception:
+        pass
+
+    # 2. Direct listing page HTML (__NEXT_DATA__ + media-assets.grailed.com)
+    try:
+        r = requests.get(listing_url, headers=HEADERS, timeout=12)
+        if r.status_code == 200:
+            html = r.text
+            m_next = re.search(r'<script[^>]*id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
+            if m_next:
+                raw_json = m_next.group(1)
+                found = re.findall(r"https://media-assets\.grailed\.com/prd/listing/[^\"'\s\\]+", raw_json)
+                if found:
+                    # Clean escaped slashes/quotes
+                    cleaned = [u.replace("\u002F", "/") for u in found if "/temp/" not in u]
+                    if cleaned:
+                        return _dedupe_urls(cleaned)
+            found_html = re.findall(r"https://media-assets\.grailed\.com/prd/listing/[^\"'\s<>()]+", html)
+            if found_html:
+                cleaned = [u for u in found_html if "/temp/" not in u]
+                if cleaned:
+                    return _dedupe_urls(cleaned)
+    except Exception:
+        pass
+
+    # 3. Algolia fallback
+    try:
+        app_id, api_key = get_grailed_algolia_keys()
+        if app_id and api_key:
+            r = requests.get(
+                f"https://{app_id}-dsn.algolia.net/1/indexes/Listing_production/{gid}",
+                headers={"X-Algolia-Application-Id": app_id, "X-Algolia-API-Key": api_key},
+                timeout=8,
+            )
+            if r.status_code == 200:
+                doc = r.json()
+                cp = doc.get("cover_photo") or {}
+                if isinstance(cp, dict) and cp.get("url"):
+                    photos.append(cp["url"])
+                for p in doc.get("photos") or []:
+                    if isinstance(p, dict) and p.get("url"):
+                        photos.append(p["url"])
+    except Exception:
+        pass
+
+    return _dedupe_urls(photos)
+
+
+def fetch_all_listing_images(url: str) -> list[str]:
+    """Extract ALL real product photos from a listing URL (Grailed, Depop, Shopify, eBay, etc.)."""
+    if not url:
+        return []
+    m_wrap = re.search(r"fynd\.gg/listing/grailed-(\d+)", url)
+    if m_wrap:
+        url = f"https://www.grailed.com/listings/{m_wrap.group(1)}"
+
+    # Grailed (full gallery)
+    m_gr = re.search(r"grailed\.com/listings/(\d+)", url)
+    if m_gr:
+        imgs = fetch_grailed_listing_images(m_gr.group(1))
+        if imgs:
+            return imgs
+
+    # Depop (full pictures[] gallery)
+    if "depop.com/products/" in url:
+        try:
+            slug = url.split("depop.com/products/")[1].split("?")[0].strip("/")
+            r = requests.get(f"https://webapi.depop.com/api/v2/product/{slug}/", headers=HEADERS, timeout=10)
+            if r.status_code == 200:
+                pj = r.json()
+                urls = []
+                for p in pj.get("pictures") or []:
+                    if isinstance(p, dict):
+                        u = p.get("1280") or p.get("960") or p.get("640") or p.get("480") or p.get("320")
+                        if u:
+                            urls.append(u)
+                if not urls and isinstance(pj.get("preview"), dict):
+                    u = pj["preview"].get("640") or pj["preview"].get("480") or pj["preview"].get("320")
+                    if u:
+                        urls.append(u)
+                if urls:
+                    return _dedupe_urls(urls)
+        except Exception:
+            pass
+
+    # Shopify (/products/*.json full images[] gallery)
+    if "/products/" in url and "depop.com" not in url:
+        try:
+            json_url = url.split("?")[0].rstrip("/") + ".json"
+            r = requests.get(json_url, headers=HEADERS, timeout=10)
+            if r.status_code == 200 and "product" in r.json():
+                imgs = [im.get("src", "") for im in r.json()["product"].get("images", []) if isinstance(im, dict) and im.get("src")]
+                if imgs:
+                    return _dedupe_urls(imgs)
+        except Exception:
+            pass
+
+    # Generic HTML fallback (ld+json image list + og:image)
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=12)
+        if resp.status_code == 200:
+            soup = BeautifulSoup(resp.text, "html.parser")
+            urls = []
+            for script in soup.find_all("script", type="application/ld+json"):
+                try:
+                    ld = json.loads(script.string or "{}")
+                    if isinstance(ld, list):
+                        ld = ld[0] if ld else {}
+                    if isinstance(ld, dict) and ld.get("@type") == "Product":
+                        img_ld = ld.get("image")
+                        if isinstance(img_ld, list):
+                            urls.extend(str(x) for x in img_ld if x)
+                        elif isinstance(img_ld, str):
+                            urls.append(img_ld)
+                except Exception:
+                    pass
+            og_img = soup.find("meta", property="og:image") or soup.find("meta", attrs={"name": "twitter:image"})
+            if og_img and og_img.get("content"):
+                urls.insert(0, og_img["content"].strip())
+            if urls:
+                return _dedupe_urls(urls)
+    except Exception:
+        pass
+
+    return []
+
+
+def hydrate_missing_images() -> None:
+    """Concurrently populate ALL real product photos (image_url + images[]) for listings & fynd_feed."""
+    store = load_store()
+
+    def resolve_item_images(item: dict) -> list[str]:
+        existing = item.get("images")
+        if isinstance(existing, list) and len(existing) > 1 and item.get("image_url"):
+            return existing
         u = item.get("url", "")
-        # 0. Auto-unwrap any fynd.gg grailed link to raw Grailed URL
         m_wrap = re.search(r"fynd\.gg/listing/grailed-(\d+)", u)
         if m_wrap:
             u = f"https://www.grailed.com/listings/{m_wrap.group(1)}"
             item["url"] = u
-        # 1. Grailed listing ID via Algolia (official real cover photo + description)
-        m_gr = re.search(r"grailed(?:-|\.com/listings/)(\d+)", u)
-        if m_gr and app_id and api_key:
-            gid = m_gr.group(1)
-            try:
-                r = requests.get(
-                    f"https://{app_id}-dsn.algolia.net/1/indexes/Listing_production/{gid}",
-                    headers={"X-Algolia-Application-Id": app_id, "X-Algolia-API-Key": api_key},
-                    timeout=8,
-                )
-                if r.status_code == 200:
-                    cp = r.json().get("cover_photo") or {}
-                    if isinstance(cp, dict) and cp.get("url"):
-                        return cp["url"]
-            except Exception:
-                pass
-        # 2. Direct page / Shopify JSON / og:image
-        if u and "fynd.gg" not in u:
-            info = extract_listing_from_url(u)
-            if info.get("image_url"):
-                return info["image_url"]
-        # Strict rule: NEVER pull random Bing images. Only real listing photos from the actual item URL.
-        return ""
+        imgs = fetch_all_listing_images(u)
+        if imgs:
+            return imgs
+        return [item["image_url"]] if item.get("image_url") else []
 
     for group_key in ("listings", "fynd_feed"):
-        targets = [i for i in store.get(group_key, []) if not i.get("image_url")]
+        targets = [
+            i for i in store.get(group_key, [])
+            if not i.get("image_url") or not (isinstance(i.get("images"), list) and len(i.get("images")) > 1)
+        ]
         if not targets:
             continue
         group_changed = False
-        with ThreadPoolExecutor(max_workers=10) as pool:
-            future_map = {pool.submit(resolve_item_image, it): it for it in targets}
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            future_map = {pool.submit(resolve_item_images, it): it for it in targets}
             for fut in as_completed(future_map):
                 it = future_map[fut]
                 try:
-                    img = fut.result()
-                    if img:
-                        it["image_url"] = img
+                    imgs = fut.result()
+                    if imgs:
+                        it["images"] = imgs
+                        it["image_url"] = imgs[0]
                         group_changed = True
-                        changed = True
                 except Exception:
                     pass
         if group_changed:
             save_store(store)
-
 
 
 def sanitize_fynd_and_images() -> None:
@@ -1959,6 +2124,37 @@ def api_img_proxy():
     except Exception:
         pass
     return Response(status=404)
+
+@app.route("/api/listing_images")
+def api_listing_images():
+    """On-demand endpoint: grab ALL real photos from the actual listing URL and cache them in store.json."""
+    url = request.args.get("url", "").strip()
+    if not url:
+        return jsonify({"images": []})
+    m_wrap = re.search(r"fynd\.gg/listing/grailed-(\d+)", url)
+    if m_wrap:
+        url = f"https://www.grailed.com/listings/{m_wrap.group(1)}"
+
+    store = load_store()
+    # Return cached full gallery immediately if already fetched (2+ photos)
+    for group_key in ("listings", "fynd_feed"):
+        for it in store.get(group_key, []):
+            if it.get("url") == url and isinstance(it.get("images"), list) and len(it["images"]) > 1:
+                return jsonify({"images": it["images"], "cached": True})
+
+    imgs = fetch_all_listing_images(url)
+    if imgs:
+        changed = False
+        for group_key in ("listings", "fynd_feed"):
+            for it in store.get(group_key, []):
+                if it.get("url") == url:
+                    it["images"] = imgs
+                    it["image_url"] = imgs[0]
+                    changed = True
+        if changed:
+            save_store(store)
+    return jsonify({"images": imgs, "cached": False})
+
 
 @app.route("/api/listings")
 def api_listings():

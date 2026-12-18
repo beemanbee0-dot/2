@@ -316,10 +316,50 @@
       box-shadow: 0 30px 80px rgba(0,0,0,0.65);
     }
     .modal-media {
-      background: #14161a; min-height: 440px; max-height: 92vh;
-      display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+      background: #14161a; min-height: 460px; max-height: 92vh;
+      display: flex; position: relative; overflow: hidden;
     }
-    .modal-media img, .modal-media svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-thumbs {
+      width: 68px; flex-shrink: 0; background: #0b0c0f; border-right: 1px solid #22242a;
+      display: flex; flex-direction: column; gap: 6px; padding: 8px;
+      overflow-y: auto; max-height: 92vh; scrollbar-width: thin;
+    }
+    .gallery-thumb {
+      width: 52px; height: 64px; object-fit: cover; border-radius: 4px; cursor: pointer;
+      opacity: 0.55; border: 2px solid transparent; transition: opacity 0.18s, border-color 0.18s;
+      background: #181a1f; display: block; flex-shrink: 0;
+    }
+    .gallery-thumb:hover { opacity: 0.85; }
+    .gallery-thumb.active { opacity: 1; border-color: #ffffff; }
+    .gallery-stage {
+      flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+      background: #14161a; overflow: hidden; min-width: 0;
+    }
+    .gallery-stage img, .gallery-stage svg {
+      width: 100%; height: 100%; object-fit: contain; display: block; background: #14161a;
+    }
+    .gallery-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(13, 14, 17, 0.72); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; font-size: 1.15rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.18s, transform 0.18s; z-index: 3;
+    }
+    .gallery-nav:hover { background: rgba(13, 14, 17, 0.92); transform: translateY(-50%) scale(1.06); }
+    .gallery-nav.prev { left: 10px; }
+    .gallery-nav.next { right: 10px; }
+    .gallery-counter {
+      position: absolute; bottom: 10px; right: 12px;
+      background: rgba(13, 14, 17, 0.75); color: #e5e7eb;
+      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      letter-spacing: 0.03em; z-index: 3;
+    }
+    .gallery-loading {
+      position: absolute; bottom: 10px; left: 12px;
+      background: rgba(13, 14, 17, 0.78); color: #9ca3af;
+      font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; z-index: 3;
+    }
     .modal-info {
       padding: 26px 28px; display: flex; flex-direction: column; gap: 13px;
       overflow-y: auto; max-height: 92vh; background: #0d0e11;
@@ -807,6 +847,64 @@
       return u;
     }
 
+
+    function galleryImgSrc(url) {
+      return url ? `/api/img?url=${encodeURIComponent(url)}` : '';
+    }
+
+    function renderModalGallery() {
+      const box = document.getElementById('modalMedia');
+      const g = window._modalGallery;
+      if (!box || !g) return;
+      const imgs = g.images || [];
+      if (!imgs.length) {
+        const svg = studioSvg((g.item.wash || '') + ' ' + (g.item.title || ''), g.brand);
+        box.innerHTML = `<div class="gallery-stage">${svg}${g.loading ? '<div class="gallery-loading">Loading photos from listing...</div>' : ''}</div>`;
+        return;
+      }
+      const idx = ((g.index % imgs.length) + imgs.length) % imgs.length;
+      g.index = idx;
+      const activeUrl = imgs[idx];
+      const thumbsHtml = imgs.length > 1
+        ? `<div class="gallery-thumbs">${imgs.map((u, i) => `
+            <img class="gallery-thumb ${i === idx ? 'active' : ''}" src="${u}" referrerpolicy="no-referrer"
+              loading="lazy" onclick="gallerySet(${i})"
+              onerror="if(!this.dataset.proxied){this.dataset.proxied='1';this.src='${galleryImgSrc(u)}';}else{this.style.display='none';}" />
+          `).join('')}</div>`
+        : '';
+      const navHtml = imgs.length > 1
+        ? `<button class="gallery-nav prev" onclick="galleryStep(-1)" aria-label="Previous photo">‹</button>
+           <button class="gallery-nav next" onclick="galleryStep(1)" aria-label="Next photo">›</button>
+           <div class="gallery-counter">${idx + 1} / ${imgs.length}</div>`
+        : '';
+      const loadingHtml = g.loading ? '<div class="gallery-loading">Fetching full gallery...</div>' : '';
+      box.innerHTML = `${thumbsHtml}
+        <div class="gallery-stage">
+          <img src="${activeUrl}" referrerpolicy="no-referrer" alt="${g.item.title || ''}"
+            onerror="if(!this.dataset.proxied){this.dataset.proxied='1';this.src='${galleryImgSrc(activeUrl)}';}" />
+          ${navHtml}${loadingHtml}
+        </div>`;
+    }
+
+    function gallerySet(i) {
+      if (!window._modalGallery) return;
+      window._modalGallery.index = i;
+      renderModalGallery();
+    }
+
+    function galleryStep(delta) {
+      if (!window._modalGallery || !window._modalGallery.images.length) return;
+      window._modalGallery.index += delta;
+      renderModalGallery();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const m = document.getElementById('quickViewModal');
+      if (!m || m.classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') galleryStep(1);
+      if (e.key === 'ArrowLeft') galleryStep(-1);
+    });
+
     function openQuickView(item) {
       const rawUrl = normalizeRawUrl(item.url);
       const srcName = (item.source || '').toLowerCase().includes('grailed') ? 'Grailed'
@@ -826,7 +924,36 @@
       document.getElementById('modalBrand').textContent = brand;
       document.getElementById('modalTitle').textContent = item.title;
       document.getElementById('modalMeta').textContent = `Size ${sizeStr} · ${condStr}${locStr}`;
-      document.getElementById('modalMedia').innerHTML = mediaTag(item, brand);
+      const initImgs = (Array.isArray(item.images) && item.images.length)
+        ? item.images
+        : (item.image_url ? [item.image_url] : []);
+      window._modalGallery = { images: initImgs.slice(), index: 0, item, brand, loading: initImgs.length < 2 && rawUrl !== '#' };
+      renderModalGallery();
+      if (initImgs.length < 2 && rawUrl !== '#') {
+        fetch(`/api/listing_images?url=${encodeURIComponent(rawUrl)}`)
+          .then(r => r.ok ? r.json() : { images: [] })
+          .then(data => {
+            if (!window._modalGallery || window._modalGallery.item !== item) return;
+            window._modalGallery.loading = false;
+            if (Array.isArray(data.images) && data.images.length) {
+              item.images = data.images;
+              item.image_url = data.images[0];
+              window._modalGallery.images = data.images;
+              window._modalGallery.index = 0;
+              renderModalGallery();
+              // Also update card thumbnails in grid so real cover photo shows everywhere
+              try { renderListings(); renderFynd(); renderDeals(); renderFavorites(); } catch (_) {}
+            } else {
+              renderModalGallery();
+            }
+          })
+          .catch(() => {
+            if (window._modalGallery && window._modalGallery.item === item) {
+              window._modalGallery.loading = false;
+              renderModalGallery();
+            }
+          });
+      }
 
       document.getElementById('modalPriceRow').innerHTML = `
         <span class="m-price-big">${formatShortPrice(item.price)}</span>
