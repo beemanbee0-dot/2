@@ -1,6 +1,62 @@
 {
   "listings": [
     {
+      "id": "gap-extra-baggy-621916",
+      "source": "Gap (Official)",
+      "brand": "Gap",
+      "title": "Men's Extra Baggy Jeans — Dark Rinse (13.5 oz Rigid, 20\" Leg Opening)",
+      "price": "$44.00",
+      "market_avg": 90,
+      "deal_pct": 51,
+      "waist": "29\"–31\" (Men's)",
+      "inseam": "28L / 30L / 32L / 34L",
+      "leg_opening": "10.0\" flat",
+      "wash": "Dark Rinse",
+      "style": "Men's Extra Baggy",
+      "condition": "New with Tags",
+      "url": "https://www.gap.com/browse/product.do?pid=621916002",
+      "image_url": "",
+      "found_at": "2026-12-16T12:29:00",
+      "starred": false
+    },
+    {
+      "id": "grailed-vitriol-107832171",
+      "source": "Grailed",
+      "brand": "Vitriol",
+      "title": "Vintage Vitriol Baggy Skate Wide-Leg Denim — Y2K Cyber Tribal Panel (30x29)",
+      "price": "Check listing",
+      "waist": "30\" (Men's)",
+      "inseam": "29\"",
+      "leg_opening": "10.0\" flat",
+      "wash": "Blue",
+      "style": "Men's Baggy Wide-Leg",
+      "condition": "Pre-Owned",
+      "url": "https://www.grailed.com/listings/107832171-vintage-vintage-vitriol-jeans-mens-30x29-baggy-skate-wide-leg-denim-blue-y2k-cyber-tribal-panel",
+      "image_url": "",
+      "found_at": "2026-12-17T12:07:00",
+      "starred": false,
+      "deal_pct": 0
+    },
+    {
+      "id": "mercari-lee-dunbar-10",
+      "source": "Mercari",
+      "brand": "Lee",
+      "title": "Lee Dungarees Buddy Lee Dunbar Baggy Wide Leg Jeans (Men's 30x30)",
+      "price": "$37.00",
+      "waist": "30\" (Men's)",
+      "inseam": "29\"",
+      "leg_opening": "10.0\" flat",
+      "wash": "Faded Blue",
+      "style": "Men's Baggy Wide-Leg",
+      "condition": "Used - Fair (heel bite, frayed hems)",
+      "shipping": "+ $13.09 shipping",
+      "url": "https://www.mercari.com/us/item/m66030039898/",
+      "image_url": "",
+      "found_at": "2026-12-17T12:07:00",
+      "starred": false,
+      "deal_pct": 0
+    },
+    {
       "id": "grailed-112860315",
       "source": "Grailed",
       "title": "Valabasas Baggy Dirty Vintage Jeans (Men's US 30)",
@@ -19,7 +75,7 @@
     {
       "id": "abercrombie-baggy-med",
       "source": "Abercrombie & Fitch",
-      "title": "Men's Baggy Jean \u2014 Medium Wash (20.00\" Leg Opening)",
+      "title": "Men's Baggy Jean — Medium Wash (20.00\" Leg Opening)",
       "price": "$34.99 (was $90)",
       "waist": "30\" (Men's)",
       "inseam": "Short / Reg / Long",
@@ -35,7 +91,7 @@
     {
       "id": "abercrombie-baggy-light",
       "source": "Abercrombie & Fitch",
-      "title": "Men's Baggy Jean \u2014 Vintage Light Wash (20.00\" Leg Opening)",
+      "title": "Men's Baggy Jean — Vintage Light Wash (20.00\" Leg Opening)",
       "price": "Check listing",
       "waist": "30\" (Men's)",
       "inseam": "Short / Reg / Long",
@@ -51,9 +107,9 @@
     {
       "id": "jnco-169-dark-stone",
       "source": "JNCO (Official)",
-      "title": "169 Low Down Jeans \u2014 Dark Stone Wash (20\" Leg Opening)",
+      "title": "169 Low Down Jeans — Dark Stone Wash (20\" Leg Opening)",
       "price": "Retail",
-      "waist": "30\" (Men's 28\u201338)",
+      "waist": "30\" (Men's 28–38)",
       "inseam": "30\" / 32\"",
       "leg_opening": "10.0\" flat (20\" around)",
       "wash": "Dark Stone Blue",
@@ -67,9 +123,9 @@
     {
       "id": "jnco-1169-deck-dark-stone",
       "source": "JNCO (Official)",
-      "title": "1169 Low Down Deck Jeans \u2014 Dark Stone (20\" Leg Opening)",
+      "title": "1169 Low Down Deck Jeans — Dark Stone (20\" Leg Opening)",
       "price": "Retail",
-      "waist": "30\" (Men's 28\u201338)",
+      "waist": "30\" (Men's 28–38)",
       "inseam": "30\" / 32\"",
       "leg_opening": "10.0\" flat (20\" around)",
       "wash": "Dark Stone Blue",
@@ -83,9 +139,9 @@
     {
       "id": "jnco-169-jet-black",
       "source": "JNCO (Official)",
-      "title": "169 Low Down Jeans \u2014 Jet Black (20\" Leg Opening)",
+      "title": "169 Low Down Jeans — Jet Black (20\" Leg Opening)",
       "price": "Retail",
-      "waist": "30\" (Men's 28\u201338)",
+      "waist": "30\" (Men's 28–38)",
       "inseam": "30\" / 32\"",
       "leg_opening": "10.0\" flat (20\" around)",
       "wash": "Jet Black",
@@ -153,13 +209,14 @@
       "price": "$120",
       "tag": "-57% vs market ($280)",
       "source": "Grailed (US)",
-      "url": "https://fynd.gg/listing/grailed-115276583",
+      "url": "https://www.grailed.com/listings/115276583",
       "id": "fynd-1",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 280,
-      "deal_pct": 57
+      "deal_pct": 57,
+      "image_url": ""
     },
     {
       "brand": "Number (N)ine",
@@ -167,14 +224,16 @@
       "size": "32",
       "price": "$116",
       "tag": "Fits you",
-      "source": "US store (Malaysia)",
-      "url": "https://fynd.gg/listing/grailed-115308267",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115308267",
       "id": "fynd-2",
       "starred": false,
       "category": "Vintage",
       "condition": "Used / Gently Worn",
       "market_avg": 137,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "Malaysia",
+      "image_url": ""
     },
     {
       "brand": "Number (N)ine",
@@ -182,14 +241,16 @@
       "size": "32",
       "price": "$90",
       "tag": "Not your size",
-      "source": "US store (Asia)",
-      "url": "https://fynd.gg/listing/grailed-115308356",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115308356",
       "id": "fynd-3",
       "starred": false,
       "category": "Vintage",
       "condition": "Used / Gently Worn",
       "market_avg": 106,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "Asia",
+      "image_url": ""
     },
     {
       "brand": "Balenciaga",
@@ -197,14 +258,16 @@
       "size": "28",
       "price": "$152",
       "tag": "Fits you",
-      "source": "US store (Europe)",
-      "url": "https://fynd.gg/listing/grailed-115293885",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115293885",
       "id": "fynd-4",
       "starred": false,
       "category": "Bags",
       "condition": "Used / Gently Worn",
       "market_avg": 179,
-      "deal_pct": 15
+      "deal_pct": 15,
+      "location": "Europe",
+      "image_url": ""
     },
     {
       "brand": "Rick Owens",
@@ -212,14 +275,16 @@
       "size": "32",
       "price": "$300",
       "tag": "Not your size",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115312082",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115312082",
       "id": "fynd-5",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 354,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Number (N)ine",
@@ -227,14 +292,16 @@
       "size": "28",
       "price": "$280",
       "tag": "Fits you",
-      "source": "US store (Canada)",
-      "url": "https://fynd.gg/listing/grailed-114919560",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/114919560",
       "id": "fynd-6",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 330,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "Canada",
+      "image_url": ""
     },
     {
       "brand": "Undercover",
@@ -242,14 +309,16 @@
       "size": "34",
       "price": "$350",
       "tag": "Not your size",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115327299",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115327299",
       "id": "fynd-7",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 413,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Supreme",
@@ -257,14 +326,16 @@
       "size": "One size",
       "price": "$79",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115257363",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115257363",
       "id": "fynd-8",
       "starred": false,
       "category": "Bags",
       "condition": "Used / Gently Worn",
       "market_avg": 93,
-      "deal_pct": 15
+      "deal_pct": 15,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Chrome Hearts",
@@ -272,14 +343,16 @@
       "size": "M",
       "price": "$350",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115329569",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115329569",
       "id": "fynd-9",
       "starred": false,
       "category": "Streetwear",
       "condition": "Used / Gently Worn",
       "market_avg": 413,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Supreme",
@@ -287,14 +360,16 @@
       "size": "M",
       "price": "$76",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115334725",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115334725",
       "id": "fynd-10",
       "starred": false,
       "category": "Streetwear",
       "condition": "Used / Gently Worn",
       "market_avg": 90,
-      "deal_pct": 15
+      "deal_pct": 15,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Rick Owens",
@@ -302,14 +377,16 @@
       "size": "US 7.5",
       "price": "$360",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115298835",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115298835",
       "id": "fynd-11",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 425,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Number (N)ine",
@@ -317,14 +394,16 @@
       "size": "L",
       "price": "$112",
       "tag": "Fits you",
-      "source": "US store (Asia)",
-      "url": "https://fynd.gg/listing/grailed-115309071",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115309071",
       "id": "fynd-12",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 132,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "Asia",
+      "image_url": ""
     },
     {
       "brand": "Supreme",
@@ -332,14 +411,16 @@
       "size": "One size",
       "price": "$25",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115275120",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115275120",
       "id": "fynd-13",
       "starred": false,
       "category": "Goods",
       "condition": "Used / Gently Worn",
       "market_avg": 30,
-      "deal_pct": 15
+      "deal_pct": 15,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Rick Owens",
@@ -347,14 +428,16 @@
       "size": "US 10.5",
       "price": "$500",
       "tag": "Not your size",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-114160182",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/114160182",
       "id": "fynd-14",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 590,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Number (N)ine",
@@ -362,14 +445,16 @@
       "size": "L",
       "price": "$3,400",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115305589",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115305589",
       "id": "fynd-15",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 4012,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Paly Hollywood",
@@ -377,14 +462,16 @@
       "size": "One size",
       "price": "$38",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115272294",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115272294",
       "id": "fynd-16",
       "starred": false,
       "category": "Goods",
       "condition": "Used / Gently Worn",
       "market_avg": 45,
-      "deal_pct": 15
+      "deal_pct": 15,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Rick Owens",
@@ -392,14 +479,16 @@
       "size": "US 7",
       "price": "$280",
       "tag": "Not your size",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115330066",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115330066",
       "id": "fynd-17",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 330,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Supreme",
@@ -407,14 +496,16 @@
       "size": "One size",
       "price": "$120",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115211351",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115211351",
       "id": "fynd-18",
       "starred": false,
       "category": "Goods",
       "condition": "Used / Gently Worn",
       "market_avg": 142,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Rick Owens",
@@ -422,14 +513,16 @@
       "size": "US 9",
       "price": "$283",
       "tag": "Not your size",
-      "source": "US store (Canada)",
-      "url": "https://fynd.gg/listing/grailed-115257058",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115257058",
       "id": "fynd-19",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 334,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "Canada",
+      "image_url": ""
     },
     {
       "brand": "Number (N)ine",
@@ -437,14 +530,16 @@
       "size": "M",
       "price": "$89",
       "tag": "Fits you",
-      "source": "US store (Indonesia)",
-      "url": "https://fynd.gg/listing/grailed-115206982",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115206982",
       "id": "fynd-20",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 105,
-      "deal_pct": 15
+      "deal_pct": 15,
+      "location": "Indonesia",
+      "image_url": ""
     },
     {
       "brand": "Maison Margiela",
@@ -452,14 +547,16 @@
       "size": "US 8",
       "price": "$275",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115322529",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115322529",
       "id": "fynd-21",
       "starred": false,
       "category": "Vintage",
       "condition": "Used / Gently Worn",
       "market_avg": 324,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Rick Owens",
@@ -467,14 +564,16 @@
       "size": "US 8",
       "price": "$196",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115211364",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115211364",
       "id": "fynd-22",
       "starred": false,
       "category": "Vintage",
       "condition": "Used / Gently Worn",
       "market_avg": 231,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Balenciaga",
@@ -482,14 +581,15 @@
       "size": "See listing",
       "price": "$150",
       "tag": "Reused photos warning",
-      "source": "Veblen (US)",
-      "url": "https://fynd.gg/listing/veblen-228857",
+      "source": "Veblen",
+      "url": "https://veblen.com/products/228857",
       "id": "fynd-23",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 177,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "image_url": ""
     },
     {
       "brand": "Rick Owens",
@@ -497,14 +597,16 @@
       "size": "M",
       "price": "$300",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115276608",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115276608",
       "id": "fynd-24",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 354,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Number (N)ine",
@@ -512,14 +614,16 @@
       "size": "M",
       "price": "$119",
       "tag": "Fits you",
-      "source": "US store (Poland)",
-      "url": "https://fynd.gg/listing/grailed-115331072",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115331072",
       "id": "fynd-25",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 140,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "Poland",
+      "image_url": ""
     },
     {
       "brand": "Undercover",
@@ -527,14 +631,16 @@
       "size": "One size",
       "price": "$90",
       "tag": "Fits you",
-      "source": "US store (Asia)",
-      "url": "https://fynd.gg/listing/grailed-115319588",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115319588",
       "id": "fynd-26",
       "starred": false,
       "category": "Bags",
       "condition": "Used / Gently Worn",
       "market_avg": 106,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "Asia",
+      "image_url": ""
     },
     {
       "brand": "Rick Owens",
@@ -542,14 +648,16 @@
       "size": "L",
       "price": "$5,400",
       "tag": "Fits you",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115329252",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115329252",
       "id": "fynd-27",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 6372,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     },
     {
       "brand": "Number (N)ine",
@@ -557,14 +665,16 @@
       "size": "M",
       "price": "$80",
       "tag": "Not your size",
-      "source": "US store (Malaysia)",
-      "url": "https://fynd.gg/listing/grailed-115277680",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115277680",
       "id": "fynd-28",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 94,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "Malaysia",
+      "image_url": ""
     },
     {
       "brand": "Supreme",
@@ -572,14 +682,16 @@
       "size": "M",
       "price": "$120",
       "tag": "Fits you",
-      "source": "US store (Canada)",
-      "url": "https://fynd.gg/listing/grailed-115243735",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115243735",
       "id": "fynd-29",
       "starred": false,
       "category": "Streetwear",
       "condition": "Used / Gently Worn",
       "market_avg": 142,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "Canada",
+      "image_url": ""
     },
     {
       "brand": "Rick Owens",
@@ -587,14 +699,16 @@
       "size": "US 10",
       "price": "$300",
       "tag": "Not your size",
-      "source": "US store (US)",
-      "url": "https://fynd.gg/listing/grailed-115321727",
+      "source": "Grailed",
+      "url": "https://www.grailed.com/listings/115321727",
       "id": "fynd-30",
       "starred": false,
       "category": "Archive",
       "condition": "Used / Gently Worn",
       "market_avg": 354,
-      "deal_pct": 0
+      "deal_pct": 0,
+      "location": "US",
+      "image_url": ""
     }
   ],
   "fynd_stores": {
@@ -1080,7 +1194,7 @@
         "note": "Live Japanese denim Shopify"
       },
       {
-        "name": "Bunjang (\ubc88\uac1c\uc7a5\ud130)",
+        "name": "Bunjang (번개장터)",
         "url": "https://m.bunjang.co.kr",
         "category": "South Korea",
         "active": true,
@@ -1094,21 +1208,21 @@
         "note": "Naver streetwear & sneaker resale"
       },
       {
-        "name": "Karrot (\ub2f9\uadfc\ub9c8\ucf13)",
+        "name": "Karrot (당근마켓)",
         "url": "https://www.daangn.com",
         "category": "South Korea",
         "active": true,
         "note": "Korea peer-to-peer resale"
       },
       {
-        "name": "Xianyu / Goofish (\u95f2\u9c7c)",
+        "name": "Xianyu / Goofish (闲鱼)",
         "url": "https://www.goofish.com",
         "category": "China",
         "active": true,
         "note": "Alibaba secondhand archive"
       },
       {
-        "name": "Poizon / Dewu (\u5f97\u7269)",
+        "name": "Poizon / Dewu (得物)",
         "url": "https://www.poizon.com",
         "category": "China / Global",
         "active": true,
@@ -1212,10 +1326,10 @@
     "Celine",
     "Chanel",
     "Chrome Hearts",
-    "Comme des Gar\u00e7ons",
+    "Comme des Garçons",
     "Dior",
     "Endless Denim",
-    "Enfants Riches D\u00e9prim\u00e9s",
+    "Enfants Riches Déprimés",
     "ERL",
     "Fourtwofour",
     "Givenchy",
@@ -1305,7 +1419,7 @@
     },
     {
       "brand": "No Faith Studios (Loose-Fit)",
-      "size_30_leg_opening": "11.6\"\u201312.6\" flat (29.5\u201332 cm on S/39cm)",
+      "size_30_leg_opening": "11.6\"–12.6\" flat (29.5–32 cm on S/39cm)",
       "match_status": "Wider (+2.8\")",
       "notes": "Official charts: Loose Fit Black S = 29.5 cm (11.6\" flat), Loose Fit Blue S = 32 cm (12.6\" flat). Bootcut/flare lines excluded."
     },
@@ -1317,9 +1431,9 @@
     },
     {
       "brand": "Aelfric Eden (Super Baggy Barrel)",
-      "size_30_leg_opening": "13.0\"\u201314.0\" flat",
+      "size_30_leg_opening": "13.0\"–14.0\" flat",
       "match_status": "Wider (+3.0\"+)",
-      "notes": "Popular on TikTok/Shopify; balloon/barrel leg runs 13\"\u201314\"."
+      "notes": "Popular on TikTok/Shopify; balloon/barrel leg runs 13\"–14\"."
     },
     {
       "brand": "Polar Skate Co. (Big Boy)",
@@ -1355,49 +1469,49 @@
       "brand": "Raf Simons (Archive Straight / Layered)",
       "size_30_leg_opening": "~9.0\" flat (18\" around on 30)",
       "match_status": "Narrower (-1.0\")",
-      "notes": "Most classic archive straight pairs measure ~8.5\"\u20139.5\" flat; oversized later-season wide pairs can hit 10.0\"+."
+      "notes": "Most classic archive straight pairs measure ~8.5\"–9.5\" flat; oversized later-season wide pairs can hit 10.0\"+."
     },
     {
-      "brand": "L.G.B. (Le Grande Bleu \u2014 Sarrouel / Waxed)",
-      "size_30_leg_opening": "~6.0\"\u20137.3\" flat (15\u201318.5 cm)",
+      "brand": "L.G.B. (Le Grande Bleu — Sarrouel / Waxed)",
+      "size_30_leg_opening": "~6.0\"–7.3\" flat (15–18.5 cm)",
       "match_status": "Narrower (-2.7\"+)",
       "notes": "Japanese archive rock/avant-garde cuts run slim, sarrouel, or flared rather than 10.0\" flat baggy straight."
     },
     {
       "brand": "If Six Was Nine (IFSIXWASNINE)",
-      "size_30_leg_opening": "~6.0\"\u20137.5\" flat (slim / mud-max flare)",
+      "size_30_leg_opening": "~6.0\"–7.5\" flat (slim / mud-max flare)",
       "match_status": "Narrower (-2.5\"+)",
       "notes": "Sister label to L.G.B.; famous for slim/flared Mud Max & lace-up cuts. Added to designer radar for archive tracking."
     },
     {
       "brand": "Hysteric Glamour (Archive Distressed)",
-      "size_30_leg_opening": "~6.5\"\u20138.0\" flat (slim/straight)",
+      "size_30_leg_opening": "~6.5\"–8.0\" flat (slim/straight)",
       "match_status": "Narrower (-2.0\"+)",
       "notes": "Japanese rock-inspired slim & straight denim (Kinky/Studded lines); rarely reaches 10.0\" flat unless vintage wide."
     },
     {
       "brand": "Number (N)ine (Takahiro Miyashita Era)",
-      "size_30_leg_opening": "~7.5\"\u20138.5\" flat (slim/straight)",
+      "size_30_leg_opening": "~7.5\"–8.5\" flat (slim/straight)",
       "match_status": "Narrower (-1.5\"+)",
-      "notes": "Pain/archive denim typically tapers to 7.5\"\u20138.5\" flat on Size 2\u20133 (~30\" waist). Tracked for Japanese resale deals."
+      "notes": "Pain/archive denim typically tapers to 7.5\"–8.5\" flat on Size 2–3 (~30\" waist). Tracked for Japanese resale deals."
     },
     {
       "brand": "Undercover (Jun Takahashi)",
-      "size_30_leg_opening": "~7.5\"\u20139.0\" flat (varies by season)",
+      "size_30_leg_opening": "~7.5\"–9.0\" flat (varies by season)",
       "match_status": "Narrower (-1.0\"+)",
       "notes": "68/85/Arts denim leans slim-straight; select wide-leg seasonal trousers approach 10.0\" flat."
     },
     {
-      "brand": "Enfants Riches D\u00e9prim\u00e9s (ERD)",
+      "brand": "Enfants Riches Déprimés (ERD)",
       "size_30_leg_opening": "Varies (check per-listing)",
       "match_status": "Wider (+1.0\"+) / Varies",
-      "notes": "Heavy Japanese distressed straight/wide-leg cuts vary wildly by season\u2014always verify seller flat hem measurement."
+      "notes": "Heavy Japanese distressed straight/wide-leg cuts vary wildly by season—always verify seller flat hem measurement."
     },
     {
       "brand": "Vetements (Oversized / Wide-Leg Denim)",
-      "size_30_leg_opening": "10.0\"\u201312.5\"+ flat (varies)",
+      "size_30_leg_opening": "10.0\"–12.5\"+ flat (varies)",
       "match_status": "Near / Exact (Select)",
-      "notes": "Oversized cuts can hit 10.0\"\u201312.5\" flat; verify exact waist & hem since Demna/Guram sizing runs large."
+      "notes": "Oversized cuts can hit 10.0\"–12.5\" flat; verify exact waist & hem since Demna/Guram sizing runs large."
     }
   ],
   "shopify_stores": [
@@ -1439,7 +1553,7 @@
   "fynd_alerts": [
     {
       "id": "alert-1",
-      "title": "Number (N)ine AW04 Patchwork Crying Heart Denim \u2014 57% Under Market",
+      "title": "Number (N)ine AW04 Patchwork Crying Heart Denim — 57% Under Market",
       "brand": "Number (N)ine",
       "price": "$120",
       "market_avg": "$280",
@@ -1500,5 +1614,17 @@
       "min_deal_pct": 10,
       "active": true
     }
-  ]
+  ],
+  "crawl_state": {
+    "brand_index": 0,
+    "page": 1,
+    "cycle_number": 1,
+    "total_pages_crawled": 0,
+    "total_items_checked": 0,
+    "shopify_index": 0,
+    "shopify_page": 1,
+    "last_brand": "",
+    "last_page": 0,
+    "updated_at": ""
+  }
 }

@@ -215,6 +215,14 @@ SCAN_STATE = {
     "grailed_keys_ready": False,
     "rejected_count": 0,
     "rejected_log": [],
+    "current_brand": "",
+    "current_page": 0,
+    "brands_done": 0,
+    "brands_total": 0,
+    "pages_crawled": 0,
+    "items_checked_total": 0,
+    "cycle_number": 1,
+    "crawl_mode": "deep_brand_scroll",
 }
 
 _GRAILED_CACHE = {"app_id": None, "api_key": None}
@@ -380,11 +388,11 @@ def get_grailed_algolia_keys() -> tuple[str | None, str | None]:
     return None, None
 
 
-def fetch_ebay(query: str, sold_only: bool = False, mens_jeans_cat: bool = True, site: str = "US") -> list[dict]:
+def fetch_ebay(query: str, sold_only: bool = False, mens_jeans_cat: bool = True, site: str = "US", page: int = 1) -> list[dict]:
     domains = {"US": "www.ebay.com", "UK": "www.ebay.co.uk", "DE": "www.ebay.de", "FR": "www.ebay.fr"}
     dom = domains.get(site.upper(), "www.ebay.com")
     base = f"https://{dom}/sch/11483/i.html" if mens_jeans_cat else f"https://{dom}/sch/i.html"
-    url = f"{base}?_nkw={quote_plus(query)}&_sop=10"
+    url = f"{base}?_nkw={quote_plus(query)}&_sop=10&_pgn={max(1, page)}"
     if sold_only:
         url += "&LH_Sold=1&LH_Complete=1"
     results = []
@@ -423,10 +431,12 @@ def fetch_ebay(query: str, sold_only: bool = False, mens_jeans_cat: bool = True,
     return results
 
 
-def fetch_poshmark(query: str, mens_jeans_only: bool = True) -> list[dict]:
+def fetch_poshmark(query: str, mens_jeans_only: bool = True, page: int = 1) -> list[dict]:
     url = f"https://poshmark.com/search?query={quote_plus(query)}&type=listings"
     if mens_jeans_only:
         url += "&department=Men&category=Jeans"
+    if page > 1:
+        url += f"&max_id={page}"
     results = []
     try:
         resp = requests.get(url, headers=HEADERS, timeout=15)
@@ -458,8 +468,10 @@ def fetch_poshmark(query: str, mens_jeans_only: bool = True) -> list[dict]:
     return results
 
 
-def fetch_depop(query: str, country: str = "us") -> list[dict]:
+def fetch_depop(query: str, country: str = "us", cursor: str = "") -> list[dict]:
     url = f"https://webapi.depop.com/api/v2/search/products/?what={quote_plus(query)}&itemsPerPage=40&country={country}"
+    if cursor:
+        url += f"&cursor={quote_plus(cursor)}"
     results = []
     try:
         resp = requests.get(url, headers=HEADERS, timeout=15)
@@ -491,7 +503,7 @@ def fetch_depop(query: str, country: str = "us") -> list[dict]:
     return results
 
 
-def fetch_grailed(query: str, menswear_only: bool = True) -> list[dict]:
+def fetch_grailed(query: str, menswear_only: bool = True, page: int = 0) -> list[dict]:
     app_id, api_key = get_grailed_algolia_keys()
     if not app_id or not api_key:
         return []
@@ -501,7 +513,7 @@ def fetch_grailed(query: str, menswear_only: bool = True) -> list[dict]:
         "X-Algolia-API-Key": api_key,
         "Content-Type": "application/json",
     }
-    params = f"query={quote_plus(query)}&hitsPerPage=40"
+    params = f"query={quote_plus(query)}&hitsPerPage=50&page={max(0, page)}"
     if menswear_only:
         params += "&filters=department:menswear"
     results = []
@@ -534,9 +546,9 @@ def fetch_grailed(query: str, menswear_only: bool = True) -> list[dict]:
     return results
 
 
-def fetch_shopify_store(base_url: str, filter_denim: bool = True) -> list[dict]:
+def fetch_shopify_store(base_url: str, filter_denim: bool = True, page: int = 1) -> list[dict]:
     """Scan a Shopify brand's full /products.json catalog in one request."""
-    url = base_url.rstrip("/") + "/products.json?limit=250"
+    url = base_url.rstrip("/") + f"/products.json?limit=250&page={max(1, page)}"
     results = []
     try:
         resp = requests.get(url, headers=HEADERS, timeout=15)
@@ -1610,7 +1622,12 @@ def hydrate_missing_images() -> None:
         if item.get("image_url"):
             return item["image_url"]
         u = item.get("url", "")
-        # 1. Grailed / Fynd-Grailed listing ID via Algolia
+        # 0. Auto-unwrap any fynd.gg grailed link to raw Grailed URL
+        m_wrap = re.search(r"fynd\.gg/listing/grailed-(\d+)", u)
+        if m_wrap:
+            u = f"https://www.grailed.com/listings/{m_wrap.group(1)}"
+            item["url"] = u
+        # 1. Grailed listing ID via Algolia (official real cover photo + description)
         m_gr = re.search(r"grailed(?:-|\.com/listings/)(\d+)", u)
         if m_gr and app_id and api_key:
             gid = m_gr.group(1)
@@ -1631,10 +1648,7 @@ def hydrate_missing_images() -> None:
             info = extract_listing_from_url(u)
             if info.get("image_url"):
                 return info["image_url"]
-        # 3. Bing product photo fallback
-        q = f"{item.get('brand', '')} {item.get('title', '')}".strip()
-        if q:
-            return fetch_bing_first_image(q)
+        # Strict rule: NEVER pull random Bing images. Only real listing photos from the actual item URL.
         return ""
 
     for group_key in ("listings", "fynd_feed"):
@@ -1658,20 +1672,267 @@ def hydrate_missing_images() -> None:
             save_store(store)
 
 
+
+def sanitize_fynd_and_images() -> None:
+    """Unwrap any remaining fynd.gg links to raw Grailed URLs and strip non-listing Bing images."""
+    store = load_store()
+    changed = False
+    for key in ("listings", "fynd_feed"):
+        for item in store.get(key, []):
+            u = item.get("url", "")
+            m = re.search(r"fynd\.gg/listing/grailed-(\d+)", u)
+            if m:
+                item["url"] = f"https://www.grailed.com/listings/{m.group(1)}"
+                changed = True
+            img = (item.get("image_url") or "").lower()
+            # Drop obvious random third-party URLs not hosted on real resale/brand CDNs
+            if img and not any(d in img for d in ("grailed.com", "media-assets.grailed.com", "depop.com", "ebayimg.com", "shopify.com", "cdn.shopify", "poshmark", "mercari", "abercrombie", "anf.scene7", "buckle", "vinted", "wallapop", "bunjang", "buyee", "carousell", "jnco")):
+                item["image_url"] = ""
+                changed = True
+    if changed:
+        save_store(store)
+
+
+PRIORITY_BRANDS = [
+    "If Six Was Nine",
+    "L.G.B. (Le Grande Bleu)",
+    "Number (N)ine",
+    "Enfants Riches Déprimés",
+    "Hysteric Glamour",
+    "Undercover",
+    "Raf Simons",
+    "Vetements",
+    "Balenciaga",
+    "No Faith Studios",
+]
+
+MAX_PAGES_PER_BRAND = 5
+
+
+def get_ordered_brands(store: dict) -> list[str]:
+    """Return user's priority archive brands first, then all remaining watched designers."""
+    ordered = []
+    seen = set()
+    for b in PRIORITY_BRANDS + list(store.get("fynd_designers", [])):
+        key = b.strip().lower()
+        if key and key not in seen:
+            seen.add(key)
+            ordered.append(b.strip())
+    return ordered
+
+
+def _get_crawl_state(store: dict, total_brands: int) -> dict:
+    cs = store.setdefault("crawl_state", {})
+    cs.setdefault("brand_index", 0)
+    cs.setdefault("page", 1)
+    cs.setdefault("cycle_number", 1)
+    cs.setdefault("total_pages_crawled", 0)
+    cs.setdefault("total_items_checked", 0)
+    cs.setdefault("shopify_index", 0)
+    cs.setdefault("shopify_page", 1)
+    if total_brands > 0 and cs["brand_index"] >= total_brands:
+        cs["brand_index"] = 0
+        cs["page"] = 1
+        cs["cycle_number"] = int(cs.get("cycle_number", 1)) + 1
+    return cs
+
+
+def crawl_next_brand_page(max_pages_per_brand: int = MAX_PAGES_PER_BRAND) -> int:
+    """
+    Deep-crawl ONE brand page across all marketplaces (USA / EU / Asia) plus
+    the next Shopify catalog page, saving matches and advancing the persistent
+    crawl cursor so the bot continuously scrolls through every item from every
+    watched brand without idling for 3 minutes.
+    """
+    if SCAN_STATE["running"]:
+        return 0
+    SCAN_STATE["running"] = True
+    SCAN_STATE["last_error"] = None
+    new_count = 0
+    checked_count = 0
+
+    try:
+        store = load_store()
+        brands = get_ordered_brands(store)
+        shopify_stores = list(store.get("shopify_stores", []))
+        if not brands:
+            return 0
+
+        cs = _get_crawl_state(store, len(brands))
+        b_idx = int(cs["brand_index"])
+        page = int(cs["page"])
+        brand = brands[b_idx]
+        # Clean query version for marketplace search (drop parenthetical aliases)
+        clean_brand = re.sub(r"\s*\([^)]*\)", "", brand).strip() or brand
+        q = f"{clean_brand} jeans"
+
+        SCAN_STATE["current_brand"] = brand
+        SCAN_STATE["current_page"] = page
+        SCAN_STATE["brands_done"] = b_idx + 1
+        SCAN_STATE["brands_total"] = len(brands)
+        SCAN_STATE["cycle_number"] = int(cs.get("cycle_number", 1))
+
+        existing_urls = {item["url"] for item in store.get("listings", [])}
+        webhook = (
+            store.get("settings", {}).get("discord_webhook_url", "").strip()
+            or os.getenv("DISCORD_WEBHOOK_URL", "").strip()
+        )
+
+        all_candidates = []
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+            futures = [
+                # USA (paginated)
+                pool.submit(fetch_grailed, q, True, page - 1),
+                pool.submit(fetch_ebay, q, False, True, "US", page),
+                pool.submit(fetch_poshmark, q, True, page),
+                pool.submit(fetch_depop, q, "us"),
+                pool.submit(fetch_mercari_us, q),
+                # Europe & UK (paginated where supported)
+                pool.submit(fetch_ebay, q, False, True, "UK", page),
+                pool.submit(fetch_ebay, q, False, True, "DE", page),
+                pool.submit(fetch_depop, q, "gb"),
+                pool.submit(fetch_vinted, q, "vinted.co.uk"),
+                pool.submit(fetch_vinted, q, "vinted.fr"),
+                pool.submit(fetch_vinted, q, "vinted.de"),
+                pool.submit(fetch_wallapop, q),
+                # Asia (Japan, Korea, SEA)
+                pool.submit(fetch_mercari_jp, clean_brand),
+                pool.submit(fetch_yahoo_auctions_jp, clean_brand),
+                pool.submit(fetch_bunjang, clean_brand),
+                pool.submit(fetch_carousell, clean_brand),
+            ]
+            # Also scroll one Shopify store page alongside each brand step
+            sh_url = None
+            sh_page = int(cs.get("shopify_page", 1))
+            sh_idx = int(cs.get("shopify_index", 0))
+            if shopify_stores:
+                sh_idx = sh_idx % len(shopify_stores)
+                sh_url = shopify_stores[sh_idx]
+                futures.append(pool.submit(fetch_shopify_store, sh_url, True, sh_page))
+
+            for fut in as_completed(futures):
+                try:
+                    all_candidates.extend(fut.result() or [])
+                except Exception:
+                    pass
+
+        unique_cands = []
+        seen_batch = set()
+        for c in all_candidates:
+            u = c.get("url")
+            if u and u not in existing_urls and u not in seen_batch:
+                seen_batch.add(u)
+                unique_cands.append(c)
+
+        checked_count = len(unique_cands)
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+            futures = [pool.submit(inspect_candidate, c) for c in unique_cands]
+            for fut in as_completed(futures):
+                match = fut.result()
+                if match:
+                    store["listings"].insert(0, match)
+                    existing_urls.add(match["url"])
+                    store.setdefault("fynd_alerts", []).insert(0, {
+                        "id": f"alert-{match['id']}",
+                        "title": f"{match['title']} ({match['leg_opening']})",
+                        "brand": match["source"],
+                        "price": match["price"],
+                        "market_avg": "Live Match",
+                        "url": match["url"],
+                        "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                        "read": False,
+                        "type": "Brand Crawl Match",
+                    })
+                    notify_discord(webhook, match)
+                    new_count += 1
+
+        # Advance brand & page cursor for next scroll step
+        if page >= max_pages_per_brand or checked_count == 0:
+            cs["page"] = 1
+            cs["brand_index"] = b_idx + 1
+            if cs["brand_index"] >= len(brands):
+                cs["brand_index"] = 0
+                cs["cycle_number"] = int(cs.get("cycle_number", 1)) + 1
+        else:
+            cs["page"] = page + 1
+
+        # Advance Shopify store cursor
+        if shopify_stores:
+            sh_items_found = any(
+                sh_url and c.get("url", "").startswith(sh_url.rstrip("/"))
+                for c in all_candidates
+            )
+            if sh_items_found and sh_page < 5:
+                cs["shopify_page"] = sh_page + 1
+            else:
+                cs["shopify_page"] = 1
+                cs["shopify_index"] = (sh_idx + 1) % len(shopify_stores)
+
+        cs["total_pages_crawled"] = int(cs.get("total_pages_crawled", 0)) + 1
+        cs["total_items_checked"] = int(cs.get("total_items_checked", 0)) + checked_count
+        cs["last_brand"] = brand
+        cs["last_page"] = page
+        cs["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        store["crawl_state"] = cs
+        save_store(store)
+
+        SCAN_STATE["last_scan"] = cs["updated_at"]
+        SCAN_STATE["last_new_count"] = new_count
+        SCAN_STATE["last_checked"] = checked_count
+        SCAN_STATE["pages_crawled"] = cs["total_pages_crawled"]
+        SCAN_STATE["items_checked_total"] = cs["total_items_checked"]
+        SCAN_STATE["total_scans"] += 1
+    finally:
+        SCAN_STATE["running"] = False
+
+    return new_count
+
+
+def run_crawl_batch(steps: int = 10, delay_seconds: float = 1.5) -> int:
+    """Scroll through `steps` brand/page slices in sequence, saving after each."""
+    total_new = 0
+    for i in range(steps):
+        total_new += crawl_next_brand_page()
+        if i < steps - 1 and delay_seconds > 0:
+            time.sleep(delay_seconds)
+    return total_new
+
+
+def run_deep_crawl_cycle(max_pages_per_brand: int = MAX_PAGES_PER_BRAND, delay_seconds: float = 1.5) -> int:
+    """Scroll through ALL watched brands across multiple pages in one full cycle."""
+    store = load_store()
+    brands = get_ordered_brands(store)
+    start_cycle = int(store.get("crawl_state", {}).get("cycle_number", 1))
+    total_new = 0
+    # Safety cap so a single call can never loop infinitely
+    max_steps = max(1, len(brands) * max_pages_per_brand)
+    for _ in range(max_steps):
+        total_new += crawl_next_brand_page(max_pages_per_brand=max_pages_per_brand)
+        cur_cycle = int(load_store().get("crawl_state", {}).get("cycle_number", 1))
+        if cur_cycle > start_cycle:
+            break
+        if delay_seconds > 0:
+            time.sleep(delay_seconds)
+    return total_new
+
+
 def background_worker() -> None:
     try:
+        sanitize_fynd_and_images()
         hydrate_missing_images()
     except Exception:
         pass
+    step = 0
     while True:
-        run_scan_once()
         try:
-            hydrate_missing_images()
+            crawl_next_brand_page(max_pages_per_brand=MAX_PAGES_PER_BRAND)
+            step += 1
+            if step % 5 == 0:
+                hydrate_missing_images()
         except Exception:
             pass
-        store = load_store()
-        interval = int(store.get("settings", {}).get("scan_interval_seconds", 300))
-        time.sleep(max(60, interval))
+        # Short polite pause between brand/page scrolls (no 3-minute idle wait)
+        time.sleep(2.5)
 
 
 @app.route("/")
@@ -1962,9 +2223,24 @@ def ensure_worker_started() -> None:
         threading.Thread(target=background_worker, daemon=True).start()
 
 
-ensure_worker_started()
+import sys
+if "--scan-once" not in sys.argv:
+    ensure_worker_started()
 
 if __name__ == "__main__":
-    port = int(os.getenv("PORT", 5050))
-    print(f"10-Inch Baggy Jeans Tracker + Fynd Suite running at http://127.0.0.1:{port}")
-    app.run(host="0.0.0.0", port=port, debug=False)
+    if "--crawl-all" in sys.argv:
+        print("SNATCHER: scrolling through ALL watched brands & pages (USA / EU / Asia + Shopify)...")
+        sanitize_fynd_and_images()
+        found = run_deep_crawl_cycle()
+        hydrate_missing_images()
+        print(f"SNATCHER full deep crawl complete. New matches found: {found}")
+    elif "--scan-once" in sys.argv:
+        print("SNATCHER: scrolling next batch of watched brands & pages (persistent cursor)...")
+        sanitize_fynd_and_images()
+        found = run_crawl_batch(steps=8, delay_seconds=1.5)
+        hydrate_missing_images()
+        print(f"SNATCHER crawl batch complete. New matches found: {found}")
+    else:
+        port = int(os.getenv("PORT", 5050))
+        print(f"SNATCHER running at http://127.0.0.1:{port}")
+        app.run(host="0.0.0.0", port=port, debug=False)
